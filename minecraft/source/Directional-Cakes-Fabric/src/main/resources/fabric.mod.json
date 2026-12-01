@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "directional_cakes",
+  "version": "1.0.0",
+  "name": "Directional Cakes",
+  "description": "Choose the first bite side and rotate sliced cake.",
+  "entrypoints": {"main": ["local.raceline.cakes.DirectionalCakes"]},
+  "mixins": ["directional_cakes.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "fabric-api": "*",
+    "minecraft": "1.21.4",
+    "java": ">=21"
+  }
+}

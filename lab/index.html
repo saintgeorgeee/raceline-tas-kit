@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raceline Studio · Corkscrew Tunnel</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/ui.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand" aria-label="Raceline Lab">
+    <svg class="mark" width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><path d="M8 3h6l-8 18H0zm9 0h5l-8 18H9zm8 0h5l-8 18h-5z" fill="currentColor"/></svg>
+    <span>RACELINE<span class="brand-sub">LAB</span></span>
+  </div>
+  <div class="top-actions">
+    <span class="model"><i></i> SIMULATORE LOCALE <b>20 Hz</b></span>
+    <label class="track-choice"><span class="sr">Tracciato</span><select id="builtin">
+      <option value="corkscrew" selected>Corkscrew Tunnel</option>
+      <option value="salmon">SalmonCircuit</option>
+      <option value="custom" hidden>Tracciato importato</option>
+    </select></label>
+    <button id="import" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 13v7h16v-7"/></svg> Importa tracciato</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div class="track-heading"><span class="track-index" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 22 11 16 7 11 9 6h12l1 6-5 2 2 7-4 3H9z"/></svg></span><h1 id="track">Corkscrew Tunnel</h1></div>
+    <div class="benchmark"><span>PB SIMULATO</span><strong id="best">—</strong></div>
+  </div>
+  <div class="workspace">
+    <section class="panel circuit" aria-label="Simulatore del tracciato">
+      <div class="panel-top">
+        <div class="feed"><i></i><span id="caption">Caricamento…</span></div>
+        <div class="view-switch" role="group" aria-label="Telecamera">
+          <button data-view="chase" aria-pressed="true">Insegui</button>
+          <button data-view="aboard" aria-pressed="false">A bordo</button>
+          <button data-view="map" aria-pressed="false">Mappa</button>
+        </div>
+      </div>
+      <div class="viewport">
+        <canvas id="scene" aria-label="Vista 3D della barca e del circuito"></canvas>
+        <canvas id="map" aria-label="Mappa e posizione della barca" hidden></canvas>
+        <div id="inputOverlay" class="input-overlay" aria-hidden="true" hidden>
+          <kbd data-key="W">↑</kbd>
+          <kbd data-key="A">←</kbd><kbd data-key="S">↓</kbd><kbd data-key="D">→</kbd>
+        </div>
+        <span class="view-hint" id="cameraHelp">Trascina per ruotare · Scorri per zoomare</span>
+        <button id="cameraReset" class="view-reset">↺ Centra</button>
+        <label id="followLabel" class="view-reset check" hidden><input type="checkbox" id="follow"> Segui barca</label>
+      </div>
+      <div class="transport">
+        <label class="timeline"><span class="sr">Tick del replay</span><input id="timeline" type="range" min="0" max="0" value="0"><output id="tick">Tick 0</output></label>
+        <div class="transport-buttons">
+          <button id="play" class="primary">▶ Guarda replay</button><button id="drive">Guida tu</button>
+          <label class="check"><input type="checkbox" id="showInputs" aria-controls="inputOverlay"> Mostra input</label>
+          <button id="reset" class="quiet" title="Riporta il cursore allo spawn">Torna all’inizio</button>
+          <label class="speed"><span class="sr">Velocità del replay</span><select id="speed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+        </div>
+        <div class="job-actions spectator-actions">
+          <button id="candidate" class="quiet" hidden>Segui candidato</button>
+          <button id="watch" class="quiet" hidden>Guarda miglior giro</button>
+        </div>
+        <div class="transport-foot">
+          <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>o frecce per guidare</span></div>
+          <details class="replay-files"><summary>File e replay</summary>
+            <div class="exports"><button id="reference" class="quiet">Replay di riferimento</button><label class="button quiet" for="tas">Importa TAS</label><input id="tas" class="sr" type="file" accept=".tas,.txt"><button id="saveTas" class="quiet">Scarica TAS</button><button id="saveCsv" class="quiet">Scarica CSV</button></div>
+          </details>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <section class="panel metrics">
+        <div class="eyebrow">GIRO CORRENTE</div>
+        <output id="timer">0,000 <small>s</small></output>
+        <div id="state" class="status" role="status">Caricamento</div>
+        <dl><div><dt>Velocità</dt><dd id="velocity">0,0 b/s</dd></div><div><dt>Contatti</dt><dd id="hits">0</dd></div></dl>
+        <details class="diagnostics">
+          <summary>Controlli del replay</summary>
+          <label class="check"><input type="checkbox" id="hitbox"> Mostra hitbox</label>
+          <div id="coverage">Superficie sotto la sagoma: —</div>
+          <button id="audit" class="quiet">Analizza il sostegno</button>
+          <div id="auditResult" role="status"></div>
+          <button id="auditSeek" hidden>Vai al punto critico</button>
+        </details>
+      </section>
+      <section class="panel optimize">
+        <h2>Ricerca TAS</h2>
+        <label for="minutes">Durata della ricerca (minuti)</label>
+        <input id="minutes" type="number" min="1" max="360" value="4" required>
+        <div class="job-actions"><button id="run" class="primary">Avvia ricerca</button><button id="cancel" hidden>Ferma</button></div>
+        <progress id="jobProgress" hidden value="0" max="100"></progress>
+        <div class="job-status" id="job" role="status">Pronto</div>
+        <button id="loadResult" hidden>Guarda il risultato</button>
+      </section>
+    </aside>
+  </div>
+  <footer><span>RACELINE LAB</span><span>Tempi simulati · Vista 3D IBRonline</span></footer>
+</main>
+<dialog id="trackDialog">
+  <form method="dialog">
+    <div class="dialog-head"><h2>Importa tracciato</h2><button value="cancel" aria-label="Chiudi">×</button></div>
+    <p>Carica una griglia <code>.map</code> o una <code>.litematic</code> a due livelli, poi imposta spawn e linee nel file <code>.course</code>.</p>
+    <label>Mappa<input type="file" id="mapFile" accept=".map,.litematic"></label>
+    <label>Configurazione <code>.course</code><input type="file" id="courseFile" accept=".course,.txt"></label>
+    <label>Coordinate e regole<textarea id="courseText" rows="7" spellcheck="false"></textarea></label>
+    <div class="dialog-foot"><button id="stock" type="button" class="quiet">Ricarica Corkscrew</button><button id="apply" type="button" class="primary">Applica</button></div>
+    <output id="importStatus" role="status"></output>
+  </form>
+</dialog>
+</body>
+</html>

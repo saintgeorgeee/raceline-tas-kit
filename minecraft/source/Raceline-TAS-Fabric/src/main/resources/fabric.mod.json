@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "raceline_tas",
+  "version": "1.1.0",
+  "name": "Raceline TAS",
+  "description": "Local tick-by-tick replay for Raceline Lab boat inputs.",
+  "environment": "client",
+  "entrypoints": {"client": ["it.raceline.tas.ReplayClient"]},
+  "mixins": ["raceline_tas.mixins.json"],
+  "depends": {
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabricloader": ">=0.16.10",
+    "fabric-api": "*"
+  }
+}
