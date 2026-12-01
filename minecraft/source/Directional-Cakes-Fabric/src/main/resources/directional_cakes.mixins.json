@@ -1,6 +1,0 @@
-{
-  "required": true,
-  "package": "local.raceline.cakes.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": ["CakeBlockInvoker"]
-}

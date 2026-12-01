@@ -28,18 +28,17 @@ The search uses parallel beam exploration, sector reconstruction, and local inpu
 | Corkscrew Tunnel, short route | 1:11.272649 | [Fastest included lap](replays/Corkscrew-1m11.272649.tas) |
 | Corkscrew Tunnel, short route | 1:11.421499 | [Five-minute run from scratch](replays/Corkscrew-From-Scratch-1m11.421499.tas) |
 | SalmonCircuit | 28.844115 s | [Lab replay](replays/SalmonCircuit-28.844115.tas) |
-| Cake Slalom | 29.850 s | [597-tick clip to the oak marker](replays/Cake-Slalom-29.850.tas) |
 
 Corkscrew and SalmonCircuit times are from the Lab. The timer interpolates both line crossings between 20 Hz simulation ticks. The Corkscrew configuration follows the short route and uses the test timing line at Minecraft X = 25804. Course geometry and timer rules can differ from a racing server.
 
-Run `node lab/verify.mjs` to compare the bundled default laps against their native-engine CSVs and check the from-scratch Corkscrew replay. The general Lab models two horizontal layers. Cake Slalom uses its own geometry-aware work in [cake-slalom](cake-slalom/) for partial cakes, honey, and the oak marker.
+Run `node lab/verify.mjs` to compare the bundled default laps against their native-engine CSVs and check the from-scratch Corkscrew replay.
 
 ## Play a TAS in Minecraft
 
-1. Set up **Minecraft Java 1.21.4**, **Java 21**, **Fabric Loader 0.16.10 or later**, and **Fabric API for 1.21.4**. Install [OpenBoatUtils 0.5.1c for 1.21.4](https://modrinth.com/mod/openboatutils/version/USbaCmJR) with default boat settings for the Corkscrew and Cake Slalom setups.
-2. Copy the contents of [minecraft/mods](minecraft/mods/) to your instance's `mods` folder. This includes the Raceline TAS player and the Directional Cakes mod used by the Cake Slalom setup. Copy the worlds from [minecraft/saves](minecraft/saves/) into your instance's `saves` folder.
+1. Set up **Minecraft Java 1.21.4**, **Java 21**, **Fabric Loader 0.16.10 or later**, and **Fabric API for 1.21.4**. Install [OpenBoatUtils 0.5.1c for 1.21.4](https://modrinth.com/mod/openboatutils/version/USbaCmJR) with default boat settings for the Corkscrew setup.
+2. Copy the [Raceline TAS mod](minecraft/mods/raceline-tas-fabric-1.21.4.jar) to your instance's `mods` folder. Copy [Corkscrew TAS Test](minecraft/saves/Corkscrew%20TAS%20Test/) to your instance's `saves` folder.
 3. Copy [minecraft/config/raceline/replay.tas](minecraft/config/raceline/replay.tas) into your instance's `config/raceline/` directory. It starts with the fastest included Corkscrew lap. To switch replays, copy the desired file to that path as `replay.tas`.
-4. In **Corkscrew TAS Test**, run `/function raceline:reset` and press **F8**. In **Cake Slalom TAS Test**, switch to the Cake Slalom input file, run `/tp @s -24.508 33 -3451.108 0 0`, wait for chunks to load, then run `/function cake_slalom:reset` and press **F8**. SalmonCircuit playback requires a separately prepared world.
+4. In **Corkscrew TAS Test**, run `/function raceline:reset` and press **F8**. SalmonCircuit playback requires a separately prepared world.
 5. Press **F8** again to stop. The player reads the file each time and writes telemetry to `config/raceline/ultimo-replay.csv`. Corkscrew has a live timer and displays the interpolated result in chat.
 
 The TAS format uses one numeric action per tick. IDs 0–11 are `W`, `WA`, `WD`, no input, `A`, `D`, `S`, `SA`, `SD`, `WS`, `WSA`, `WSD`. The mod source and Gradle build files are in [minecraft/source](minecraft/source/). For comparing telemetry, Corkscrew uses Lab X = −Minecraft Z and Lab Z = Minecraft X.
