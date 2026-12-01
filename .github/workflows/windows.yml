@@ -1,0 +1,32 @@
+name: Windows smoke test
+
+on:
+  push:
+    branches: [main]
+    paths: ['Start Raceline Lab.cmd', 'lab/**', 'tests/windows_smoke.py', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: msys2/setup-msys2@v2
+        id: gcc
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Launch Lab and test native search
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.gcc.outputs.msys2-location }}
+        run: |
+          $env:PATH = (Join-Path $env:MSYS2_LOCATION 'ucrt64\bin') + ';' + $env:PATH
+          python tests/windows_smoke.py

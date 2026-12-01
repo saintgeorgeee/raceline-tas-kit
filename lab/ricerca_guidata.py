@@ -438,7 +438,14 @@ def timed_trial(task):
 def publish(lap, checkpoint):
     target = checkpoint.with_name(checkpoint.name+".tmp")
     target.write_bytes(lap.path.with_suffix(".tas").read_bytes())
-    target.replace(checkpoint)
+    for attempt in range(21 if os.name == "nt" else 1):
+        try:
+            target.replace(checkpoint)
+            return
+        except PermissionError:
+            if os.name != "nt" or attempt == 20:
+                raise
+            time.sleep(.01)
 
 
 def initial_plans(lap, seed, cycle):

@@ -44,14 +44,18 @@ ASSETS = {
 class Lab:
     def __init__(self, temp):
         self.temp = Path(temp)
-        self.engine = self.temp / 'raceline'
+        windows = os.name == 'nt'
+        self.engine = self.temp / ('raceline.exe' if windows else 'raceline')
+        compiler = 'g++' if windows else 'c++'
         self.token = secrets.token_hex(16)
         self.lock = threading.Lock()
         self.job = None
         try:
-            subprocess.run(['c++', '-std=c++17', '-O3', '-ffp-contract=off', str(HERE / 'search.cpp'),
+            subprocess.run([compiler, '-std=c++17', '-O3', '-ffp-contract=off', str(HERE / 'search.cpp'),
                             '-o', str(self.engine)], check=True)
         except FileNotFoundError:
+            if windows:
+                raise SystemExit('Install the MSYS2 UCRT64 C++ compiler, then run Start Raceline Lab.cmd.')
             raise SystemExit('Compilatore c++ mancante. Su macOS esegui xcode-select --install.')
 
     def start(self, data, *, launch_raw=False):
@@ -178,7 +182,7 @@ class Lab:
                         trials = min(40_000, trials // 4)
                     tuning = ((.026, .50), (.019, .55), (.035, .43), (.023, .46), (.029, .57))
                     clearance, lookahead = tuning[round_index % len(tuning)]
-                    env = os.environ.copy()
+                    env = dict(os.environ, PYTHONIOENCODING='utf-8')
                     env.update(RACE_BLEND='1', RACE_CLEARANCE=str(clearance),
                                RACE_LOOKAHEAD=str(lookahead), RACE_CHECKPOINT=str(checkpoint),
                                RACE_PROBE=str(self.temp / 'probe.tas'))
@@ -318,7 +322,7 @@ class Lab:
                     if independent:
                         job['phase'] = 'Nuova linea dallo spawn · archivio settori'
                     if adaptive or bootstrap:
-                        local_python = HERE / '.venv' / 'bin' / 'python'
+                        local_python = HERE / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
                         python = sys.executable
                         if sys.prefix == sys.base_prefix and local_python.is_file():
                             python = str(local_python)
@@ -347,7 +351,7 @@ class Lab:
                         env['RACE_CANDIDATE'] = str(alternate)
                     job['log'].clear()
                     process = subprocess.Popen(args, stderr=subprocess.PIPE, stdout=subprocess.DEVNULL,
-                                               text=True, env=env, start_new_session=os.name == 'posix')
+                                               encoding='utf-8', env=env, start_new_session=os.name == 'posix')
                     job['process'] = process
                 with process:
                     for line in process.stderr:
@@ -431,11 +435,16 @@ class Lab:
         try:
             if os.name == 'posix':
                 os.killpg(process.pid, signal.SIGTERM)
+            elif os.name == 'nt':
+                result = subprocess.run(['taskkill', '/pid', str(process.pid), '/t', '/f'],
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if result.returncode and process.poll() is None:
+                    process.terminate()
             else:
                 process.terminate()
         except ProcessLookupError:
             pass
-        except PermissionError:
+        except OSError:
             process.terminate()
 
     def stop(self, job, reason):

@@ -8,6 +8,9 @@
 #include <random>
 #include <unordered_set>
 #include <tuple>
+#ifdef _WIN32
+#include <thread>
+#endif
 
 struct Result {
     Run run;
@@ -26,6 +29,15 @@ void publishInputs(const std::vector<int>& keys, const std::string& path) {
     for (int action : keys) out << action << '\n';
     out.close();
     if (!out) throw std::runtime_error("Cannot write search checkpoint");
+#ifdef _WIN32
+    // A concurrent Windows reader can briefly block replacement of the checkpoint.
+    for (int attempt = 0; attempt < 20; ++attempt) {
+        std::error_code error;
+        std::filesystem::rename(temporary, path, error);
+        if (!error) return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+#endif
     std::filesystem::rename(temporary, path);
 }
 

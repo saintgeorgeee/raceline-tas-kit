@@ -4,6 +4,16 @@ Raceline Lab searches for tick-by-tick boat inputs on Minecraft ice tracks. This
 
 ## Open Raceline Lab
 
+### Windows 10 or 11 (64-bit)
+
+1. Install [64-bit Python 3.13](https://www.python.org/downloads/windows/) with the Python launcher (`py`) available.
+2. Install [MSYS2](https://www.msys2.org/). Open **MSYS2 UCRT64** and run `pacman -S mingw-w64-ucrt-x86_64-gcc`. If MSYS2 is installed in a custom location, add its `ucrt64\bin` folder to Windows PATH.
+3. Clone the repo or extract its ZIP, then double-click **Start Raceline Lab.cmd**. The first launch installs the numerical solver. Leave the command window open while you use the Lab.
+
+For a fresh five-minute Corkscrew run on Windows, run `"Start Raceline Lab.cmd" --raw-corkscrew` from Command Prompt in the repository folder.
+
+### macOS and Linux
+
 On macOS, install Python 3.12–3.14 and the Xcode Command Line Tools (`xcode-select --install`). Open **Start Raceline Lab.command** or run `./"Start Raceline Lab.command"` in Terminal. The first launch installs the pinned numerical solver in a local virtual environment. Leave Terminal running while using the browser.
 
 On Linux, use a C++17 compiler available as `c++`, a browser, and Python 3.12–3.14:
@@ -17,7 +27,7 @@ python3 -m venv .venv
 
 The current interface is in Italian. The main controls are **Guarda replay** (play replay), **Guida tu** (drive with WASD or arrows), **Mostra input** (show inputs), **Avvia ricerca** (start search), and **Scarica TAS** (export inputs). Choose **Insegui** for chase view, **A bordo** for first person, or **Mappa** for the map. In first person, hold Q/E to look sideways or C to look back.
 
-For a fresh five-minute Corkscrew run, start with `./"Start Raceline Lab.command" --raw-corkscrew`. The shipped replay is available to watch from a normal launch. **Importa tracciato** accepts a Lab `.map` or a compatible two-layer `.litematic`, with a matching `.course` file for spawn, checkpoints, and timing. The included course files are examples.
+For a fresh five-minute Corkscrew run on macOS, start with `./"Start Raceline Lab.command" --raw-corkscrew`. The shipped replay is available to watch from a normal launch. **Importa tracciato** accepts a Lab `.map` or a compatible two-layer `.litematic`, with a matching `.course` file for spawn, checkpoints, and timing. The included course files are examples.
 
 The search uses parallel beam exploration, sector reconstruction, and local input refinement. CasADi provides continuous trajectory proposals, which the Lab converts into discrete inputs and verifies by replaying the complete lap. Results depend on the search budget and the supplied track geometry.
 
